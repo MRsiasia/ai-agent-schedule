@@ -1,0 +1,287 @@
+Debian 13 Linux amd64 虛擬機｜Rootless Podman 5.4.2
+Python 基礎映像使用 Containerfile 的固定摘要。建置於離線步驟使用相同 lock file 與事先下載的套件。
+測試及固定參數示範停用網路。Ollama 驗收使用 VM 內網路轉送至測試機的 Ollama 0.5.13，模型先暖機。
+真實模型預設 qwen2.5:1.5b，模型摘要見 host/model.json。
+
+podman version 5.4.2
+linux/amd64 rootless=true runtime=crun
+STEP 1/11: FROM docker.io/library/python:3.11-slim@sha256:61e01f72680f86a5279ad510818ab7b2ee9f049822589d4e34e33e044360356c
+Trying to pull docker.io/library/python@sha256:61e01f72680f86a5279ad510818ab7b2ee9f049822589d4e34e33e044360356c...
+Getting image source signatures
+Copying blob sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861
+Copying blob sha256:7cb68d39cd284bb0f746ee037b6c487e5cb431f600487f124bca7f6b433851ea
+Copying blob sha256:ac4f3e55c8492b4403bd1889a560387dc9a1fadff3bfc48a7b085e0738a5fcb4
+Copying blob sha256:03bf319e97a9288588235831373f7e1eb9277b2b24375f84d97bd3c6192ba808
+Copying config sha256:9d7e0f964ba1348eed5805424131844dd261277ec623f70cf9adbebcf3e08cac
+Writing manifest to image destination
+STEP 2/11: WORKDIR /app
+--> 3c4df0973771
+STEP 3/11: ENV PYTHONUNBUFFERED=1     PYTHONDONTWRITEBYTECODE=1
+--> 3e2c6a8b9993
+STEP 4/11: COPY requirements.lock.txt .
+--> e222ff7d85d0
+STEP 5/11: RUN pip install --no-cache-dir --disable-pip-version-check -r requirements.lock.txt
+Looking in links: /wheelhouse
+Processing /wheelhouse/aiosqlite-0.22.1-py3-none-any.whl (from -r requirements.lock.txt (line 1))
+Processing /wheelhouse/annotated_types-0.8.0-py3-none-any.whl (from -r requirements.lock.txt (line 2))
+Processing /wheelhouse/anyio-4.16.0-py3-none-any.whl (from -r requirements.lock.txt (line 3))
+Processing /wheelhouse/certifi-2026.11.20-py3-none-any.whl (from -r requirements.lock.txt (line 4))
+Processing /wheelhouse/charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (from -r requirements.lock.txt (line 5))
+Processing /wheelhouse/distro-1.9.0-py3-none-any.whl (from -r requirements.lock.txt (line 6))
+Processing /wheelhouse/h11-0.16.0-py3-none-any.whl (from -r requirements.lock.txt (line 7))
+Processing /wheelhouse/httpcore-1.0.9-py3-none-any.whl (from -r requirements.lock.txt (line 8))
+Processing /wheelhouse/httpcore2-2.16.2-py3-none-any.whl (from -r requirements.lock.txt (line 9))
+Processing /wheelhouse/httpx-0.29.0-py3-none-any.whl (from -r requirements.lock.txt (line 10))
+Processing /wheelhouse/httpx2-2.16.2-py3-none-any.whl (from -r requirements.lock.txt (line 11))
+Processing /wheelhouse/idna-3.20-py3-none-any.whl (from -r requirements.lock.txt (line 12))
+Processing /wheelhouse/iniconfig-2.3.1-py3-none-any.whl (from -r requirements.lock.txt (line 13))
+Processing /wheelhouse/jiter-0.19.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from -r requirements.lock.txt (line 14))
+Processing /wheelhouse/jsonpatch-1.48-py3-none-any.whl (from -r requirements.lock.txt (line 15))
+Processing /wheelhouse/jsonpointer-3.12-py3-none-any.whl (from -r requirements.lock.txt (line 16))
+Processing /wheelhouse/langchain_core-1.8.5-py3-none-any.whl (from -r requirements.lock.txt (line 17))
+Processing /wheelhouse/langchain_openai-1.8.5-py3-none-any.whl (from -r requirements.lock.txt (line 18))
+Processing /wheelhouse/langchain_protocol-0.0.22-py3-none-any.whl (from -r requirements.lock.txt (line 19))
+Processing /wheelhouse/langgraph-1.2.24-py3-none-any.whl (from -r requirements.lock.txt (line 20))
+Processing /wheelhouse/langgraph_checkpoint-4.3.2-py3-none-any.whl (from -r requirements.lock.txt (line 21))
+Processing /wheelhouse/langgraph_checkpoint_sqlite-3.1.3-py3-none-any.whl (from -r requirements.lock.txt (line 22))
+Processing /wheelhouse/langgraph_prebuilt-1.1.3-py3-none-any.whl (from -r requirements.lock.txt (line 23))
+Processing /wheelhouse/langgraph_sdk-0.4.14-py3-none-any.whl (from -r requirements.lock.txt (line 24))
+Processing /wheelhouse/langsmith-0.16.2-py3-none-any.whl (from -r requirements.lock.txt (line 25))
+Processing /wheelhouse/openai-3.60.0-py3-none-any.whl (from -r requirements.lock.txt (line 26))
+Processing /wheelhouse/orjson-3.13.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (from -r requirements.lock.txt (line 27))
+Processing /wheelhouse/ormsgpack-1.13.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from -r requirements.lock.txt (line 28))
+Requirement already satisfied: packaging==26.4 in /usr/local/lib/python3.11/site-packages (from -r requirements.lock.txt (line 29)) (26.4)
+Processing /wheelhouse/pluggy-1.7.0-py3-none-any.whl (from -r requirements.lock.txt (line 30))
+Processing /wheelhouse/pydantic-2.14.4-py3-none-any.whl (from -r requirements.lock.txt (line 31))
+Processing /wheelhouse/pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from -r requirements.lock.txt (line 32))
+Processing /wheelhouse/pygments-2.21.0-py3-none-any.whl (from -r requirements.lock.txt (line 33))
+Processing /wheelhouse/pytest-9.2.0-py3-none-any.whl (from -r requirements.lock.txt (line 34))
+Processing /wheelhouse/python_dotenv-1.2.4-py3-none-any.whl (from -r requirements.lock.txt (line 35))
+Processing /wheelhouse/pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from -r requirements.lock.txt (line 36))
+Processing /wheelhouse/regex-2026.11.25-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from -r requirements.lock.txt (line 37))
+Processing /wheelhouse/requests-2.34.2-py3-none-any.whl (from -r requirements.lock.txt (line 38))
+Processing /wheelhouse/requests_toolbelt-1.0.0-py2.py3-none-any.whl (from -r requirements.lock.txt (line 39))
+Processing /wheelhouse/sniffio-1.3.1-py3-none-any.whl (from -r requirements.lock.txt (line 40))
+Processing /wheelhouse/sqlite_vec-0.1.9-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.manylinux1_x86_64.whl (from -r requirements.lock.txt (line 41))
+Processing /wheelhouse/tenacity-9.2.1-py3-none-any.whl (from -r requirements.lock.txt (line 42))
+Processing /wheelhouse/tiktoken-0.14.0-cp311-cp311-manylinux_2_28_x86_64.whl (from -r requirements.lock.txt (line 43))
+Processing /wheelhouse/truststore-0.10.5-py3-none-any.whl (from -r requirements.lock.txt (line 44))
+Processing /wheelhouse/typing_extensions-4.16.0-py3-none-any.whl (from -r requirements.lock.txt (line 45))
+Processing /wheelhouse/typing_inspection-0.4.5-py3-none-any.whl (from -r requirements.lock.txt (line 46))
+Processing /wheelhouse/urllib3-2.8.0-py3-none-any.whl (from -r requirements.lock.txt (line 47))
+Processing /wheelhouse/uuid_utils-0.19.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (from -r requirements.lock.txt (line 48))
+Processing /wheelhouse/websockets-17.4-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (from -r requirements.lock.txt (line 49))
+Processing /wheelhouse/xxhash-4.1.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from -r requirements.lock.txt (line 50))
+Processing /wheelhouse/zstandard-0.25.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from -r requirements.lock.txt (line 51))
+Installing collected packages: sqlite-vec, zstandard, xxhash, websockets, uuid-utils, urllib3, typing-extensions, truststore, tenacity, sniffio, regex, pyyaml, python-dotenv, pygments, pluggy, ormsgpack, orjson, jsonpointer, jiter, iniconfig, idna, h11, distro, charset-normalizer, certifi, annotated-types, aiosqlite, typing-inspection, requests, pytest, pydantic-core, langchain-protocol, jsonpatch, httpcore2, httpcore, anyio, tiktoken, requests-toolbelt, pydantic, httpx2, httpx, openai, langsmith, langchain-core, langgraph-sdk, langgraph-checkpoint, langchain-openai, langgraph-prebuilt, langgraph-checkpoint-sqlite, langgraph
+Successfully installed aiosqlite-0.22.1 annotated-types-0.8.0 anyio-4.16.0 certifi-2026.11.20 charset-normalizer-3.5.3 distro-1.9.0 h11-0.16.0 httpcore-1.0.9 httpcore2-2.16.2 httpx-0.29.0 httpx2-2.16.2 idna-3.20 iniconfig-2.3.1 jiter-0.19.0 jsonpatch-1.48 jsonpointer-3.12 langchain-core-1.8.5 langchain-openai-1.8.5 langchain-protocol-0.0.22 langgraph-1.2.24 langgraph-checkpoint-4.3.2 langgraph-checkpoint-sqlite-3.1.3 langgraph-prebuilt-1.1.3 langgraph-sdk-0.4.14 langsmith-0.16.2 openai-3.60.0 orjson-3.13.0 ormsgpack-1.13.1 pluggy-1.7.0 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pytest-9.2.0 python-dotenv-1.2.4 pyyaml-6.0.4 regex-2026.11.25 requests-2.34.2 requests-toolbelt-1.0.0 sniffio-1.3.1 sqlite-vec-0.1.9 tenacity-9.2.1 tiktoken-0.14.0 truststore-0.10.5 typing-extensions-4.16.0 typing-inspection-0.4.5 urllib3-2.8.0 uuid-utils-0.19.0 websockets-17.4 xxhash-4.1.0 zstandard-0.25.0
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+--> c0e21c8eef0f
+STEP 6/11: COPY src/ ./src/
+--> 4078d951e56b
+STEP 7/11: COPY tests/ ./tests/
+--> 947890796b2e
+STEP 8/11: COPY data/ ./data/
+--> 831e36472616
+STEP 9/11: COPY evaluation/ ./evaluation/
+--> 890f6c3a4d04
+STEP 10/11: RUN mkdir -p /app/storage
+--> eabf45f92b0b
+STEP 11/11: CMD ["python", "-m", "src.cli"]
+COMMIT schedule-agent:hw4
+--> 988f46d5b9f8
+Successfully tagged localhost/schedule-agent:hw4
+988f46d5b9f8d59d32b6e006f16c0fc96e568ae8942db7d1b5f0c2f4522df1fe
+988f46d5b9f8d59d32b6e006f16c0fc96e568ae8942db7d1b5f0c2f4522df1fe linux/amd64
+.........................                                                [100%]
+25 passed in 16.52s
+{
+  "status": "OK",
+  "data": {
+    "root": {
+      "task_id": "DEV",
+      "planned_start": "2026-12-01T09:00",
+      "planned_end": "2026-12-01T10:00",
+      "forecast_start": "2026-12-01T10:00",
+      "forecast_end": "2026-12-01T11:00",
+      "deadline": "2026-12-01T12:00",
+      "baseline_slack_minutes": 120,
+      "slack_minutes": 60,
+      "delay_minutes": 60,
+      "deadline_missed": false,
+      "path": [
+        "DEV"
+      ],
+      "predecessor_finishes": {}
+    },
+    "affected": [
+      {
+        "task_id": "QA",
+        "planned_start": "2026-12-01T10:15",
+        "planned_end": "2026-12-01T11:00",
+        "forecast_start": "2026-12-01T11:00",
+        "forecast_end": "2026-12-01T11:45",
+        "deadline": "2026-12-01T11:20",
+        "baseline_slack_minutes": 20,
+        "slack_minutes": -25,
+        "delay_minutes": 45,
+        "deadline_missed": true,
+        "path": [
+          "DEV",
+          "QA"
+        ],
+        "predecessor_finishes": {
+          "DEV": "2026-12-01T11:00"
+        }
+      },
+      {
+        "task_id": "REPORT",
+        "planned_start": "2026-12-01T11:10",
+        "planned_end": "2026-12-01T12:00",
+        "forecast_start": "2026-12-01T11:45",
+        "forecast_end": "2026-12-01T12:35",
+        "deadline": "2026-12-01T12:15",
+        "baseline_slack_minutes": 15,
+        "slack_minutes": -20,
+        "delay_minutes": 35,
+        "deadline_missed": true,
+        "path": [
+          "DEV",
+          "QA",
+          "REPORT"
+        ],
+        "predecessor_finishes": {
+          "QA": "2026-12-01T11:45"
+        }
+      }
+    ],
+    "missed_deadline_ids": [
+      "QA",
+      "REPORT"
+    ],
+    "truncated_task_ids": [],
+    "missing_deadline_ids": []
+  },
+  "evidence": [
+    {
+      "source": "dependencies.json",
+      "version": "dag_v1",
+      "timezone": "Asia/Taipei"
+    }
+  ],
+  "error": null,
+  "timestamp": "2026-12-16T10:05:46"
+}
+HW4：60/60 通過（20 案，每案 3 次）
+證據：storage/evaluation/hw4
+{
+  "case_id": "LIVE-01",
+  "prompt": "請分析 DEV 延後 60 分鐘，使用相依版本 dag_v1，哪些任務會錯過期限？",
+  "model": "qwen2.5:1.5b",
+  "backend": "ollama",
+  "platform": "x86_64",
+  "llm_calls": 1,
+  "tool_calls": 1,
+  "elapsed_ms": 8826.9,
+  "checks": {
+    "llm_called": true,
+    "model_requested_forecast": true,
+    "tool_status_ok": true,
+    "deadline_minutes": true,
+    "reported_misses": true,
+    "controlling_path": true,
+    "read_only": true
+  },
+  "passed": true,
+  "trace": [
+    {
+      "tool": "tool_trace_task_impact",
+      "arguments": {
+        "task_id": "DEV",
+        "delay_minutes": 60,
+        "dag_version": "dag_v1"
+      }
+    }
+  ],
+  "observation": {
+    "status": "OK",
+    "data": {
+      "root": {
+        "task_id": "DEV",
+        "planned_start": "2026-12-01T09:00",
+        "planned_end": "2026-12-01T10:00",
+        "forecast_start": "2026-12-01T10:00",
+        "forecast_end": "2026-12-01T11:00",
+        "deadline": "2026-12-01T12:00",
+        "baseline_slack_minutes": 120,
+        "slack_minutes": 60,
+        "delay_minutes": 60,
+        "deadline_missed": false,
+        "path": [
+          "DEV"
+        ],
+        "predecessor_finishes": {}
+      },
+      "affected": [
+        {
+          "task_id": "QA",
+          "planned_start": "2026-12-01T10:15",
+          "planned_end": "2026-12-01T11:00",
+          "forecast_start": "2026-12-01T11:00",
+          "forecast_end": "2026-12-01T11:45",
+          "deadline": "2026-12-01T11:20",
+          "baseline_slack_minutes": 20,
+          "slack_minutes": -25,
+          "delay_minutes": 45,
+          "deadline_missed": true,
+          "path": [
+            "DEV",
+            "QA"
+          ],
+          "predecessor_finishes": {
+            "DEV": "2026-12-01T11:00"
+          }
+        },
+        {
+          "task_id": "REPORT",
+          "planned_start": "2026-12-01T11:10",
+          "planned_end": "2026-12-01T12:00",
+          "forecast_start": "2026-12-01T11:45",
+          "forecast_end": "2026-12-01T12:35",
+          "deadline": "2026-12-01T12:15",
+          "baseline_slack_minutes": 15,
+          "slack_minutes": -20,
+          "delay_minutes": 35,
+          "deadline_missed": true,
+          "path": [
+            "DEV",
+            "QA",
+            "REPORT"
+          ],
+          "predecessor_finishes": {
+            "QA": "2026-12-01T11:45"
+          }
+        }
+      ],
+      "missed_deadline_ids": [
+        "QA",
+        "REPORT"
+      ],
+      "truncated_task_ids": [],
+      "missing_deadline_ids": []
+    },
+    "evidence": [
+      {
+        "source": "dependencies.json",
+        "version": "dag_v1",
+        "timezone": "Asia/Taipei"
+      }
+    ],
+    "error": null,
+    "timestamp": "2026-12-16T10:08:19"
+  }
+}
+
+=== 容器原始碼摘要 ===
+03d618108eb4c50c567026f0595c787687e7689b426f6955d99b6ed35590132f  /app/src/llm.py
+6e27f79bee8e1b3b396bcb7399c9973a2d516eeb558e0397687f4f2c338252d7  /app/evaluation/final.py

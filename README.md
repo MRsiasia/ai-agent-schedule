@@ -29,6 +29,8 @@ podman cp schedule-hw4-evaluation:/app/storage/evaluation/hw4 ./hw4-results
 podman rm schedule-hw4-evaluation
 ```
 
+Linux amd64 的 rootless Podman 5.4.2 已完成映像建置、25 項單元測試、固定參數 CLI、60 筆期末案例與真實 Ollama 工具呼叫。ARM64 已確認基礎環境啟動與套件可取得，完整驗收仍需在另一台平台重跑。 [平台紀錄](logs/hw4/)
+
 ## 啟動自然語言 Agent
 
 預設模型為 [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)，採 Apache 2.0 授權。Ollama 標籤為 `qwen2.5:1.5b`，Q4_K_M 模型下載約 1 GB。相依意圖明確時，模型依 JSON Schema 回傳可核對的工具參數。事件、通勤和死線的計算以工具結果為準。

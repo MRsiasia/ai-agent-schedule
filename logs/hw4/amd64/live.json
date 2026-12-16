@@ -1,0 +1,107 @@
+{
+  "case_id": "LIVE-01",
+  "prompt": "請分析 DEV 延後 60 分鐘，使用相依版本 dag_v1，哪些任務會錯過期限？",
+  "model": "qwen2.5:1.5b",
+  "backend": "ollama",
+  "platform": "x86_64",
+  "llm_calls": 1,
+  "tool_calls": 1,
+  "elapsed_ms": 8826.9,
+  "checks": {
+    "llm_called": true,
+    "model_requested_forecast": true,
+    "tool_status_ok": true,
+    "deadline_minutes": true,
+    "reported_misses": true,
+    "controlling_path": true,
+    "read_only": true
+  },
+  "passed": true,
+  "trace": [
+    {
+      "tool": "tool_trace_task_impact",
+      "arguments": {
+        "task_id": "DEV",
+        "delay_minutes": 60,
+        "dag_version": "dag_v1"
+      }
+    }
+  ],
+  "observation": {
+    "status": "OK",
+    "data": {
+      "root": {
+        "task_id": "DEV",
+        "planned_start": "2026-12-01T09:00",
+        "planned_end": "2026-12-01T10:00",
+        "forecast_start": "2026-12-01T10:00",
+        "forecast_end": "2026-12-01T11:00",
+        "deadline": "2026-12-01T12:00",
+        "baseline_slack_minutes": 120,
+        "slack_minutes": 60,
+        "delay_minutes": 60,
+        "deadline_missed": false,
+        "path": [
+          "DEV"
+        ],
+        "predecessor_finishes": {}
+      },
+      "affected": [
+        {
+          "task_id": "QA",
+          "planned_start": "2026-12-01T10:15",
+          "planned_end": "2026-12-01T11:00",
+          "forecast_start": "2026-12-01T11:00",
+          "forecast_end": "2026-12-01T11:45",
+          "deadline": "2026-12-01T11:20",
+          "baseline_slack_minutes": 20,
+          "slack_minutes": -25,
+          "delay_minutes": 45,
+          "deadline_missed": true,
+          "path": [
+            "DEV",
+            "QA"
+          ],
+          "predecessor_finishes": {
+            "DEV": "2026-12-01T11:00"
+          }
+        },
+        {
+          "task_id": "REPORT",
+          "planned_start": "2026-12-01T11:10",
+          "planned_end": "2026-12-01T12:00",
+          "forecast_start": "2026-12-01T11:45",
+          "forecast_end": "2026-12-01T12:35",
+          "deadline": "2026-12-01T12:15",
+          "baseline_slack_minutes": 15,
+          "slack_minutes": -20,
+          "delay_minutes": 35,
+          "deadline_missed": true,
+          "path": [
+            "DEV",
+            "QA",
+            "REPORT"
+          ],
+          "predecessor_finishes": {
+            "QA": "2026-12-01T11:45"
+          }
+        }
+      ],
+      "missed_deadline_ids": [
+        "QA",
+        "REPORT"
+      ],
+      "truncated_task_ids": [],
+      "missing_deadline_ids": []
+    },
+    "evidence": [
+      {
+        "source": "dependencies.json",
+        "version": "dag_v1",
+        "timezone": "Asia/Taipei"
+      }
+    ],
+    "error": null,
+    "timestamp": "2026-12-16T10:08:19"
+  }
+}
