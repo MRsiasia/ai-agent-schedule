@@ -1,0 +1,5 @@
+期末 ARM64 驗證範圍
+QEMU 直接模擬的 Debian 13.8 ARM64 虛擬機曾完成啟動，uname -m 回傳 aarch64。
+已下載 requirements.lock.txt 對應的 51 個 ARM64 相依套件。
+建立 Podman 環境期間，套件下載中斷。恢復虛擬機時停在 UEFI shell。
+本次取得 ARM64 基礎環境證據。期末容器完整建置與 Agent 驗收仍待於另一台主機完成。
