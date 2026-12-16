@@ -1,84 +1,100 @@
 # 智慧型個人行程與多目標排程規劃輔助系統
 
-人工智慧代理人原理與實務 · 指定作業三
+人工智慧代理人原理與實務 · 期末專案
 
-作業三延續 [作業二的提交版本](https://github.com/MRsiasia/ai-agent-schedule/tree/2555408a94491a9f40fb4270cc199b6154a37c70)，在既有 LangGraph 排程 Agent 加入唯讀的任務相依分析。使用者提供任務 ID、延後分鐘與資料版本，Agent 會回傳受影響任務、預測起訖、死線裕量、控制路徑與資料證據。
+系統協助學生在上課、打工和專題任務之間檢查排程。它能查詢指定日期的模擬行事曆、核算通勤或工時限制，以及追蹤上游任務延誤是否會讓後續任務錯過死線。需要寫入模擬行事曆時，Agent 先展示提案，再等待使用者核准。
 
-[三頁實驗報告](documents/HW3_Experiment_Report.pdf) · [12 案測試集](evaluation/cases.json) · [原始實驗紀錄](logs/hw3/) · [技術與評分對照](documents/technical-notes.md)
+[專案規劃文件](documents/HW4_Project_Planning.pdf) · [技術文件](documents/HW4_Technical_Report.pdf) · [自我評估報告](documents/HW4_Self_Evaluation.pdf) · [期末實測紀錄](logs/hw4/)
 
-## 用 Podman 重現
+## 用 Podman 驗收
 
-需要 Podman 4.9 以上與一般網路連線。Linux 可直接執行。macOS／Windows 若尚未建立 Podman 虛擬機，先執行 `podman machine init` 和 `podman machine start`。已有虛擬機時可用 `podman machine list` 查看狀態。範例使用具多架構支援的 Python 3.11 官方映像與鎖定套件。
+需要 Podman 4.9 以上與一般網路連線。Windows、macOS 若使用 Podman Machine，先用 `podman machine list` 檢查狀態。首次設定執行 `podman machine init`，之後以 `podman machine start` 啟動。以下指令使用固定摘要的 Python 3.11 多架構基礎映像與鎖定套件版本。
 
 ```bash
-git clone --depth 1 --branch hw3 https://github.com/MRsiasia/ai-agent-schedule.git
+git clone --depth 1 --branch hw4 https://github.com/MRsiasia/ai-agent-schedule.git
 cd ai-agent-schedule
-podman build --tag schedule-agent:hw3 .
-podman run --rm --network=none schedule-agent:hw3 python -m pytest -q
-podman run --rm --network=none schedule-agent:hw3 python -m src.cli impact --task DEV --delay 60 --version dag_v1
-podman run --rm --network=none schedule-agent:hw3 python -m evaluation.run --repeats 3
+podman build -t schedule-agent:hw4 .
+podman run --rm --network=none schedule-agent:hw4 python -m pytest -q
+podman run --rm --network=none schedule-agent:hw4 python -m src.cli impact --task DEV --delay 60 --version dag_v1
+podman run --rm --network=none schedule-agent:hw4 python -m evaluation.final --repeats 3
 ```
 
-實際驗證平台與原始輸出見 [Podman 紀錄](logs/hw3/podman-verification.txt)。DEV 範例預期回傳 `status=OK`、`QA` 裕量 −25 分、`REPORT` 裕量 −20 分，與兩條來源路徑。查看截斷結果可加 `--max-depth 1`。內建資料為示範資料，映像內的 `/app/data` 可直接使用。若要保留 SQLite 狀態，執行時加上 `-v schedule-agent-state:/app/storage`。測試產物預設寫入 `/app/storage/evaluation`。需要保留可讀檔案時可命名容器並以 `podman cp <容器名稱>:/app/storage/evaluation ./evaluation-output` 匯出。
+`impact` 範例的工具狀態為 `OK`，QA、REPORT 的死線裕量分別為 **−25 分**與 **−20 分**，REPORT 的控制路徑為 `DEV → QA → REPORT`。這組命令使用映像內的示範資料與確定性規則，可在無模型連線時執行。各平台的建置、CLI、測試與模型驗證範圍以實際紀錄為準。 [實測紀錄](logs/hw4/)
 
-## 連接 Ollama
+如需匯出全部期末評估產物，可保留一個執行完畢的命名容器，再用 `podman cp` 複製。
 
-預設模型為 [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)，授權為 Apache 2.0。Ollama 標籤 `qwen2.5:1.5b` 採 Q4_K_M 量化，下載約 1 GB。人工或評估用的 `impact` 指令由 Python 工具核算，無須啟動 LLM。一般自然語言 CLI 與 `--live` 實驗需要 Ollama。
+```bash
+podman run --name schedule-hw4-evaluation --network=none schedule-agent:hw4 python -m evaluation.final --repeats 3 --output storage/evaluation/hw4
+podman cp schedule-hw4-evaluation:/app/storage/evaluation/hw4 ./hw4-results
+podman rm schedule-hw4-evaluation
+```
+
+## 啟動自然語言 Agent
+
+預設模型為 [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)，採 Apache 2.0 授權。Ollama 標籤為 `qwen2.5:1.5b`，Q4_K_M 模型下載約 1 GB。LLM 將自然語言轉成工具呼叫，事件、通勤和死線的計算以工具結果為準。
 
 ### 使用已安裝的 Ollama
 
-先在 Ollama 主機執行 `ollama pull qwen2.5:1.5b`，並確認 Ollama 應用程式或 `ollama serve` 已啟動。複製 `.env.example` 為 `.env`（PowerShell 可用 `Copy-Item .env.example .env`）。預設 `LLM_BASE_URL` 指向 `http://host.containers.internal:11434/v1`。若 Podman 虛擬機無法連線到 Ollama 的 loopback，依該平台設定 Ollama 監聽於容器可達的主機位址後重啟。也可使用下一節的獨立 Podman 網路。
+先執行 `ollama pull qwen2.5:1.5b`，並啟動 Ollama 應用程式或 `ollama serve`。在作業系統可從 shell 執行 `ollama list` 確認模型已下載。複製 `.env.example` 到 `.env`（PowerShell 可用 `Copy-Item .env.example .env`）。預設以 `http://host.containers.internal:11434` 連線。
 
 ```bash
-podman run --rm -it --env-file .env -v schedule-agent-state:/app/storage schedule-agent:hw3
+podman run --rm --env-file .env schedule-agent:hw4 python -m evaluation.live_smoke
+podman run --rm -it --env-file .env -v schedule-agent-state:/app/storage schedule-agent:hw4
 ```
 
-Linux 上，若 Ollama 維持只監聽 `127.0.0.1`，可在上述命令改用 `--network=host -e LLM_BASE_URL=http://127.0.0.1:11434/v1`。這裡的 host 指 Podman 引擎所在的 Linux 主機。
+Linux 上如果 Ollama 只監聽同一台 Linux 主機的 `127.0.0.1`，將容器指令中的 `--env-file .env` 換成 `--network=host -e OLLAMA_URL=http://127.0.0.1:11434`。使用 Podman Machine 的電腦可以改採下節的共用容器網路。
 
-### 在 Podman 網路內啟動 Ollama
-
-這個方式可在 Linux 或有 Podman Machine 的 macOS／Windows 使用。Agent 與 Ollama 在同一個網路，容器之間直接以名稱連線。
+### 使用獨立 Podman 網路
 
 ```bash
-podman network create schedule-hw3
-podman run -d --name schedule-ollama --network schedule-hw3 -v schedule-models:/root/.ollama docker.io/ollama/ollama
+podman network create schedule-hw4
+podman run -d --name schedule-ollama --network schedule-hw4 -v schedule-models:/root/.ollama docker.io/ollama/ollama:0.5.13
 podman exec schedule-ollama ollama pull qwen2.5:1.5b
-podman run --rm -it --network schedule-hw3 -e LLM_BASE_URL=http://schedule-ollama:11434/v1 -v schedule-agent-state:/app/storage schedule-agent:hw3
+podman run --rm --network schedule-hw4 -e OLLAMA_URL=http://schedule-ollama:11434 schedule-agent:hw4 python -m evaluation.live_smoke
+podman run --rm -it --network schedule-hw4 -e OLLAMA_URL=http://schedule-ollama:11434 -v schedule-agent-state:/app/storage schedule-agent:hw4
 ```
 
-可在一般 CLI 輸入 `請直接呼叫 tool_trace_task_impact。參數為 task_id=DEV、delay_minutes=60、dag_version=dag_v1。`。也可用 `python -m src.cli --prompt "…"` 傳入問題。自然語言工具選擇受模型能力影響。助教驗收可先執行固定參數的 `impact` 指令，直接查看工具證據。[Ollama 實際執行軌跡](logs/hw3/ollama-conversation.txt)
+共用網路中兩個容器以名稱解析，無須把模型服務的 port 公開。Ollama 容器第一次啟動可能需要等待模型服務就緒。可用 `podman logs schedule-ollama` 查看啟動狀態。
 
-## 重跑實驗與匯出
+### 操作範例與預期結果
 
-基本實驗以 12 案各重跑 3 次，每案各執行 Before／After。額外的 `--live` 會在 T07–T10 各組各呼叫同一 Ollama 模型一次，使用相同原始資料，After 會多收到工具觀察。這個測試量測自由生成的轉述，正式 Agent 的相依結果以工具 JSON 為準。
+| 操作 | 輸入或指令 | 預期觀察 |
+|---|---|---|
+| 任務延誤分析 | 請分析 DEV 延後 60 分鐘，使用相依版本 dag_v1，哪些任務會錯過期限？ | Agent 呼叫相依工具，列出 QA、REPORT 的裕量、路徑與資料版本 |
+| 檢視週五行程 | 請查詢 2026-11-20 的行事曆 | 查詢工具回傳該日範例事件與行事曆版本 |
+| 模擬寫入 | 以一般 CLI 提出新增事件，指定日期、起訖、地點，再檢查畫面的待審提案 | 核准前暫停。輸入 `n` 拒絕，或在確認欄位後輸入 `y`。可先重查日期，確認核准事件是否已保存 |
+| 機器驗收 | `python -m evaluation.live_smoke` | 實際模型路徑的驗收 JSON 顯示 `passed: true` 或逐欄說明失敗檢核 |
 
-以下假設 Ollama 在 `schedule-hw3` 網路內。若用主機 Ollama，`OLLAMA_URL` 換成對應容器可達位置，位址不帶 `/v1`。
+可以在容器命令後加上 `python -m src.cli --prompt "你的問題"` 直接執行。用相同的 `schedule-agent-state` 具名卷保存核准事件和執行狀態。內建示範資料位於映像的 `/app/data`，資料日期是固定的測試日期。
 
-```bash
-podman run --name schedule-hw3-eval --network schedule-hw3 -e OLLAMA_URL=http://schedule-ollama:11434 -e LLM_MODEL=qwen2.5:1.5b schedule-agent:hw3 python -m evaluation.run --live --repeats 3
-podman cp schedule-hw3-eval:/app/storage/evaluation ./evaluation-output
-podman rm schedule-hw3-eval
-```
+## 設定與除錯
 
-- `scores.csv` 每案、重複次數、版本、判定與延遲。
-- `runs.jsonl` 實際工具輸出、欄位差異，以及啟用 `--live` 時的模型原文。
-- `summary.json` 總分、分組結果、延遲、模型雜湊與測資雜湊。
-
-## 本機開發
-
-```bash
-python -m venv .venv
-.venv/bin/python -m pip install -r requirements.lock.txt
-.venv/bin/python -m pytest -q
-.venv/bin/python -m src.cli impact --task DATA --delay 45
-```
-
-PowerShell 可用 `.venv\Scripts\python.exe`。本機 CLI 預設 `LLM_BASE_URL=http://localhost:11434/v1`。若從舊版工作目錄升級，請確認原有 `.env` 的 `LLM_MODEL` 與連線位址。可用 `curl http://127.0.0.1:11434/api/tags` 或 `ollama list` 檢查模型是否已下載。若主要實驗回傳非零狀態，先查 `runs.jsonl` 中的 `mismatches`。
-
-| 設定 | 用途 |
+| 設定 | 預設與用途 |
 |---|---|
-| `LLM_MODEL` | 自然語言與補充實驗模型，預設 `qwen2.5:1.5b` |
-| `LLM_BASE_URL` | Agent 用的 Ollama OpenAI 相容端點，包含 `/v1` |
-| `OLLAMA_URL` | 補充實驗用的原生 Ollama 端點，無 `/v1` |
-| `LLM_API_KEY` | OpenAI 相容客戶端的占位值，預設 `ollama` |
-| `SERVER_USER_ID` | 伺服器提供的資料身分，內建示範為 `u_411385045` |
+| `OLLAMA_URL` | 模型伺服器根網址，示例檔為 `http://host.containers.internal:11434` |
+| `LLM_BACKEND` | 預設 `ollama`，直接使用 Ollama 原生對話端點。相容端點用 `openai` |
+| `LLM_MODEL` | 預設 `qwen2.5:1.5b`，應與已下載模型一致 |
+| `LLM_BASE_URL` | OpenAI 相容模式的完整基底網址，例如 `http://127.0.0.1:11434/v1` |
+| `LLM_API_KEY` | 相容模式使用的金鑰。連接 Ollama 時可使用占位值 `ollama` |
+| `SERVER_USER_ID` | 部署者提供的資料身分，內建示範使用 `u_411385045` |
+
+| 問題 | 檢查方式 |
+|---|---|
+| 找不到映像或套件 | 確認能連線至映像倉庫與 PyPI。查看 `podman build` 的第一個失敗步驟。架構可用 `podman info` 查詢。 |
+| Agent 連不到模型 | 查 `ollama list`、容器網路名稱與 `OLLAMA_URL`。先以確定性 `impact` 命令確認程式與示範資料，再獨立驗證模型。 |
+| 自然語言沒有選到正確工具 | 補上任務 ID、延後量及版本。精確驗收用 `impact`，模型驗收用 `evaluation.live_smoke`。 |
+| 看不到之前的核准事件 | 啟動不同的容器時，請掛載同一個 `schedule-agent-state` 具名卷。查詢事件日期與其來源版本。 |
+| 測試報告出現差異 | 查看 `results.jsonl` 的逐案預期值、實際值與差異。搭配資料版本和 `results.csv` 定位案例。 |
+
+本機開發可用 Python 3.11 建立虛擬環境，執行 `python -m pip install -r requirements.lock.txt`，再執行 `python -m pytest -q`。不透過容器執行時，請提供本機可達的 Ollama 網址，例如 `http://127.0.0.1:11434`。
+
+## 評分證據與版本
+
+| 項目 | 對應資料 |
+|---|---|
+| 專案規劃文件 | [正式規劃](documents/HW4_Project_Planning.pdf)，含需求、架構、技術選擇與驗收計畫 |
+| 技術文件 | [技術報告](documents/HW4_Technical_Report.pdf)，含工作流、工具、記憶、部署、失敗與效能 |
+| 可執行 Agent | [Containerfile](Containerfile)、[程式碼](src/)、本頁建置與操作步驟 |
+| 測試與評估 | [驗收案例與評估程式](evaluation/)、[20 案結果與 Podman 證據](logs/hw4/)、[自我評估](documents/HW4_Self_Evaluation.pdf) |
+
+作業三的 12 案對照報告與紀錄保留在 [hw3 分支](https://github.com/MRsiasia/ai-agent-schedule/tree/hw3)。期末的決定性 20 案與真實模型驗收分別計分。期末資料與測量環境詳見技術報告。

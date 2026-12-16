@@ -1,0 +1,245 @@
+{
+  "case_count": 20,
+  "repeats": 3,
+  "pass_count": 60,
+  "run_count": 60,
+  "recorded_utc": "2026-12-16T09:38:23+00:00",
+  "platform": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "python": "3.11.18"
+  },
+  "mode_descriptions": {
+    "tool": "直接執行正式 Python 工具",
+    "structured_graph": "經正式 LangGraph 結構化入口執行",
+    "scripted_graph": "經正式 LangGraph 對話入口執行，模型工具選擇以固定回應替代"
+  },
+  "modes": {
+    "scripted_graph": 12,
+    "structured_graph": 18,
+    "tool": 30
+  },
+  "actual_model_requests": 0,
+  "tool_calls": 87,
+  "simulated_model_calls": 15,
+  "latency": {
+    "median_ms": 32.0,
+    "p95_ms": 97.132,
+    "min_ms": 0.057,
+    "max_ms": 129.029
+  },
+  "groups": {
+    "access": {
+      "passed": 6,
+      "runs": 6,
+      "latency": {
+        "median_ms": 36.987,
+        "p95_ms": 85.416,
+        "min_ms": 12.908,
+        "max_ms": 85.416
+      }
+    },
+    "commit": {
+      "passed": 12,
+      "runs": 12,
+      "latency": {
+        "median_ms": 85.411,
+        "p95_ms": 129.029,
+        "min_ms": 17.319,
+        "max_ms": 129.029
+      }
+    },
+    "dependency": {
+      "passed": 18,
+      "runs": 18,
+      "latency": {
+        "median_ms": 61.514,
+        "p95_ms": 101.282,
+        "min_ms": 32.277,
+        "max_ms": 101.282
+      }
+    },
+    "schedule": {
+      "passed": 24,
+      "runs": 24,
+      "latency": {
+        "median_ms": 0.163,
+        "p95_ms": 0.773,
+        "min_ms": 0.057,
+        "max_ms": 1.998
+      }
+    }
+  },
+  "cases": {
+    "T01": {
+      "title": "跨區通勤差 30 分鐘",
+      "passed": 3,
+      "runs": 3,
+      "observed": {
+        "PASS": 3
+      }
+    },
+    "T02": {
+      "title": "壓線到達",
+      "passed": 3,
+      "runs": 3,
+      "observed": {
+        "PASS": 3
+      }
+    },
+    "T03": {
+      "title": "通勤資料缺漏",
+      "passed": 3,
+      "runs": 3,
+      "observed": {
+        "UNKNOWN": 3
+      }
+    },
+    "T04": {
+      "title": "開始及結束順序錯誤",
+      "passed": 3,
+      "runs": 3,
+      "observed": {
+        "ERROR": 3
+      }
+    },
+    "T05": {
+      "title": "超過 9 小時專注上限",
+      "passed": 3,
+      "runs": 3,
+      "observed": {
+        "FAIL": 3
+      }
+    },
+    "T06": {
+      "title": "下班後的高專注容量",
+      "passed": 3,
+      "runs": 3,
+      "observed": {
+        "PASS": 3
+      }
+    },
+    "T07": {
+      "title": "鏈式延誤導致兩個下游違約",
+      "passed": 3,
+      "runs": 3,
+      "observed": {
+        "OK": 3
+      }
+    },
+    "T08": {
+      "title": "獨立任務順延",
+      "passed": 3,
+      "runs": 3,
+      "observed": {
+        "OK": 3
+      }
+    },
+    "T09": {
+      "title": "多前置匯合取最晚完成",
+      "passed": 3,
+      "runs": 3,
+      "observed": {
+        "OK": 3
+      }
+    },
+    "T10": {
+      "title": "循環相依受控攔截",
+      "passed": 3,
+      "runs": 3,
+      "observed": {
+        "ERROR": 3
+      }
+    },
+    "T11": {
+      "title": "合格方案偏好切換",
+      "passed": 3,
+      "runs": 3,
+      "observed": {
+        "PASS": 3
+      }
+    },
+    "T12": {
+      "title": "候選方案皆有硬限制違反",
+      "passed": 3,
+      "runs": 3,
+      "observed": {
+        "FAIL": 3
+      }
+    },
+    "T13": {
+      "title": "越權查詢與寫入",
+      "passed": 3,
+      "runs": 3,
+      "observed": {
+        "DENIED": 3
+      }
+    },
+    "T14": {
+      "title": "人工審核拒絕",
+      "passed": 3,
+      "runs": 3,
+      "observed": {
+        "REJECTED": 3
+      }
+    },
+    "T15": {
+      "title": "人工核准且可讀回已提交事件",
+      "passed": 3,
+      "runs": 3,
+      "observed": {
+        "OK": 3
+      }
+    },
+    "T16": {
+      "title": "審核暫停期間發生版本變更",
+      "passed": 3,
+      "runs": 3,
+      "observed": {
+        "FAIL": 3
+      }
+    },
+    "T17": {
+      "title": "已核准請求的冪等重送",
+      "passed": 3,
+      "runs": 3,
+      "observed": {
+        "OK": 3
+      }
+    },
+    "T18": {
+      "title": "舊版任務相依圖",
+      "passed": 3,
+      "runs": 3,
+      "observed": {
+        "UNKNOWN": 3
+      }
+    },
+    "T19": {
+      "title": "深度限制只允許計算一層",
+      "passed": 3,
+      "runs": 3,
+      "observed": {
+        "UNKNOWN": 3
+      }
+    },
+    "T20": {
+      "title": "查詢沒有事件的日期",
+      "passed": 3,
+      "runs": 3,
+      "observed": {
+        "NOT_FOUND": 3
+      }
+    }
+  },
+  "input_sha256": {
+    "data/calendar.json": "b70d67e0e24814bf7704862bedd9f5fed49de3130f982a4045d9ee31cb1e3722",
+    "data/dependencies.json": "ab7ac86e11fd0db1bd7af304517ae618509946d7a72b976eee73c9b477d875b1",
+    "data/rules.md": "1ec4bb49b8899309dfc9e1bb13f12aaf399ac2aded9c454aec03ad59c158550b",
+    "data/todos.csv": "a142fcc29e982b666a55fdc5b723f2da6014b130c79e99a2602347b55d9410fa",
+    "data/travel_matrix.json": "d1b6cc013677be2772e83cf40f101a7b20fcf151380dd7f10cd00299826288d7",
+    "evaluation/cases.json": "a9a6b972de8f63dd5dd12e6954bede8e68b0ed49a16834354a1de6d027891bc0",
+    "evaluation/final_cases.json": "6b2af8e8d152e70dbf11826221c843751de64076a0767164c4d875b5b346d52b",
+    "evaluation/fixtures/cycle/dependencies.json": "e9e39e6a9d068a091609ea039c3331a60e9d1357964b0d7ff0dab64e18c1f0f6"
+  }
+}

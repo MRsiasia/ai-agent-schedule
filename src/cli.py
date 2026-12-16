@@ -75,7 +75,10 @@ def main() -> None:
                     print("\n--- [人工審核暫停 HITL] ---")
                     print(info.get("message", "請確認是否核准寫入"))
                     print("擬寫入內容：", info.get("proposed_event"))
-                    ans = input("輸入 y 核准寫入，或輸入 n 拒絕：\n> ").strip().lower()
+                    try:
+                        ans = input("輸入 y 核准寫入，或輸入 n 拒絕：\n> ").strip().lower()
+                    except EOFError:
+                        ans = "n"
                     state_input = Command(resume=ans)
                 elif isinstance(payload, dict) and payload.get("messages"):
                     for message in payload["messages"]:

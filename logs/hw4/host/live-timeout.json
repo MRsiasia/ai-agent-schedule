@@ -1,0 +1,26 @@
+{
+  "case_id": "LIVE-01",
+  "prompt": "請分析 DEV 延後 60 分鐘，使用相依版本 dag_v1，哪些任務會錯過期限？",
+  "model": "qwen2.5:1.5b",
+  "backend": "ollama",
+  "platform": "x86_64",
+  "llm_calls": 1,
+  "tool_calls": 0,
+  "elapsed_ms": 90518.1,
+  "checks": {
+    "llm_called": true,
+    "model_requested_forecast": false,
+    "tool_status_ok": false,
+    "deadline_minutes": false,
+    "reported_misses": false,
+    "controlling_path": false,
+    "read_only": true
+  },
+  "passed": false,
+  "trace": [
+    {
+      "assistant": "{\"status\": \"ERROR\", \"error\": {\"code\": \"LLM_UNAVAILABLE\", \"message\": \"請檢查模型是否已啟動、模型名稱、呼叫逾時與連線設定。已知任務 ID 可用 impact 指令核算。\"}}"
+    }
+  ],
+  "observation": {}
+}

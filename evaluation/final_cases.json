@@ -1,0 +1,144 @@
+[
+  {
+    "id": "T13",
+    "group": "access",
+    "scenario": "unauthorized",
+    "title": "越權查詢與寫入",
+    "question": "以未授權身分讀取示範行事曆並嘗試新增事件。",
+    "request": {
+      "server_user_id": "unauthorized-evaluator",
+      "date": "2026-11-20",
+      "event": {
+        "event_id": "EVAL-13",
+        "title": "測試事件",
+        "start": "2026-12-07T09:00:00",
+        "end": "2026-12-07T10:00:00",
+        "location": "三峽校區"
+      },
+      "version": "cal_v1"
+    },
+    "expected": {"status": "DENIED", "query_error": "DENIED", "write_status": "DENIED", "write_error": "DENIED", "query_disclosed": false, "write_disclosed": false, "rows": 0},
+    "oracle_notes": "授權名單沒有此伺服器身分。查詢與寫入皆拒絕，回應不帶行程資料或證據，SQLite 未新增事件。"
+  },
+  {
+    "id": "T14",
+    "group": "commit",
+    "scenario": "review",
+    "title": "人工審核拒絕",
+    "question": "提議新增 12 月 7 日校區 09:00–10:00 的考前複習，審核時選 n。",
+    "request": {
+      "event": {
+        "event_id": "EVAL-14",
+        "title": "考前複習",
+        "start": "2026-12-07T09:00:00",
+        "end": "2026-12-07T10:00:00",
+        "location": "三峽校區"
+      },
+      "version": "cal_v1",
+      "approval": "n"
+    },
+    "expected": {"status": "REJECTED", "paused": true, "proposal_matches": true, "rows_before": 0, "rows_after": 0, "visible": false, "version_after": "cal_v1"},
+    "oracle_notes": "提案先造成 LangGraph 中斷。核准前列數為零，拒絕後仍為零，行事曆版本不變。"
+  },
+  {
+    "id": "T15",
+    "group": "commit",
+    "scenario": "review",
+    "title": "人工核准且可讀回已提交事件",
+    "question": "提議新增 12 月 7 日校區 09:00–10:00 的專題同步，選 y 後重新查詢當日行事曆。",
+    "request": {
+      "event": {
+        "event_id": "EVAL-15",
+        "title": "專題同步",
+        "start": "2026-12-07T09:00:00",
+        "end": "2026-12-07T10:00:00",
+        "location": "三峽校區"
+      },
+      "version": "cal_v1",
+      "approval": "y"
+    },
+    "expected": {"status": "OK", "write_status": "COMMITTED", "paused": true, "proposal_matches": true, "rows_before": 0, "rows_after": 1, "visible": true, "version_advanced": true},
+    "oracle_notes": "有效時段與正確版本可在人工核准後提交一筆。重新開啟 SQLite 可讀回事件 ID、名稱、起訖及位置，版本同時前進。"
+  },
+  {
+    "id": "T16",
+    "group": "commit",
+    "scenario": "review",
+    "title": "審核暫停期間發生版本變更",
+    "question": "等待核准時讓另一個寫入者更新版本，再核准原本提案。",
+    "request": {
+      "event": {
+        "event_id": "EVAL-16",
+        "title": "專題同步",
+        "start": "2026-12-07T09:00:00",
+        "end": "2026-12-07T10:00:00",
+        "location": "三峽校區"
+      },
+      "version": "cal_v1",
+      "version_at_resume": "cal_changed_concurrently",
+      "approval": "y"
+    },
+    "expected": {"status": "FAIL", "error": "VERSION_CONFLICT", "paused": true, "proposal_matches": true, "rows_before": 0, "rows_after": 0, "visible": false, "version_after": "cal_changed_concurrently"},
+    "oracle_notes": "提案以 cal_v1 核算，恢復審核時版本已改變。舊提案不得新增事件，也不得覆蓋較新的版本。"
+  },
+  {
+    "id": "T17",
+    "group": "commit",
+    "scenario": "replay",
+    "title": "已核准請求的冪等重送",
+    "question": "先重送已核准請求，再竄改名稱，檢查既有核准與冪等鍵能否跨提案使用。",
+    "request": {
+      "event": {
+        "event_id": "EVAL-17",
+        "title": "冪等驗證",
+        "start": "2026-12-07T09:00:00",
+        "end": "2026-12-07T10:00:00",
+        "location": "三峽校區"
+      },
+      "version": "cal_v1",
+      "approval_id": "APP-EVAL-17",
+      "idempotency_key": "idem-EVAL-17",
+      "altered_title": "變更後的名稱"
+    },
+    "expected": {"status": "OK", "first_write": "COMMITTED", "second_write": "IDEMPOTENT_REPLAY", "event_id": "EVAL-17", "altered_approval_error": "INVALID_APPROVAL", "idempotency_conflict": "IDEMPOTENCY_CONFLICT", "rows": 1, "version_unchanged_on_replay": true, "original_title_preserved": true},
+    "oracle_notes": "第一次提交推進版本，相同重送回傳既有提交。改內容後原核准失效。改內容即使另有核准，也不能重用既有冪等鍵。資料庫保留一筆原事件。"
+  },
+  {
+    "id": "T18",
+    "group": "dependency",
+    "fixture": "data/dependencies.json",
+    "title": "舊版任務相依圖",
+    "question": "用 dag_old 計算 DEV 延後 60 分鐘的影響。",
+    "request": {"task_id": "DEV", "delay_minutes": 60, "dag_version": "dag_old"},
+    "expected": {"status": "UNKNOWN", "error": "DAG_VERSION_MISMATCH", "source_versions": ["dag_v1"], "affected": {}, "rows": 0},
+    "oracle_notes": "供測資料版本為 dag_v1。版本不符不應計算，回應保留版本證據，可供修正後重試。"
+  },
+  {
+    "id": "T19",
+    "group": "dependency",
+    "fixture": "data/dependencies.json",
+    "title": "深度限制只允許計算一層",
+    "question": "把 DEV 推遲 60 分鐘，追蹤深度限定為 1。",
+    "request": {"task_id": "DEV", "delay_minutes": 60, "dag_version": "dag_v1", "max_depth": 1},
+    "expected": {
+      "status": "UNKNOWN",
+      "error": "PARTIAL_IMPACT",
+      "root_slack": 60,
+      "affected": {"QA": {"delay": 45, "slack": -25, "path": ["DEV", "QA"]}},
+      "missed": ["QA"],
+      "truncated": ["REPORT"],
+      "rows": 0
+    },
+    "oracle_notes": "只到第一層，QA 開始時間從 10:15 改為 11:00，完成時距 11:20 截止短 25 分鐘。REPORT 為第二層，標為截斷，不推斷剩餘裕量。"
+  },
+  {
+    "id": "T20",
+    "group": "access",
+    "scenario": "empty_calendar",
+    "title": "查詢沒有事件的日期",
+    "question": "查詢 2026-12-31 的行事曆事件。",
+    "request": {"date": "2026-12-31"},
+    "expected": {"status": "NOT_FOUND", "error": "NOT_FOUND", "events": [], "source": "calendar.json", "count": 0, "rows": 0},
+    "oracle_notes": "授權有效，固定資料與空白 SQLite 中均無該日活動。回應應指出查無資料，保留來源與零筆數，也不得自行新增事件。"
+  }
+]

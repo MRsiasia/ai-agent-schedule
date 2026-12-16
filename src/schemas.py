@@ -33,7 +33,7 @@ class CheckConstraintsInput(BaseModel):
     candidate_slots: list[ScheduleEvent]
     existing_events: list[ScheduleEvent]
     travel_matrix_id: str = "TM-2026-V1"
-    max_daily_hours: float = 9.0
+    max_daily_hours: float = Field(default=9.0, gt=0, le=24, allow_inf_nan=False)
 
 
 class CommitActionInput(BaseModel):
