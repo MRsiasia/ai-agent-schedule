@@ -31,7 +31,7 @@ podman rm schedule-hw4-evaluation
 
 ## 啟動自然語言 Agent
 
-預設模型為 [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)，採 Apache 2.0 授權。Ollama 標籤為 `qwen2.5:1.5b`，Q4_K_M 模型下載約 1 GB。LLM 將自然語言轉成工具呼叫，事件、通勤和死線的計算以工具結果為準。
+預設模型為 [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)，採 Apache 2.0 授權。Ollama 標籤為 `qwen2.5:1.5b`，Q4_K_M 模型下載約 1 GB。相依意圖明確時，模型依 JSON Schema 回傳可核對的工具參數。事件、通勤和死線的計算以工具結果為準。
 
 ### 使用已安裝的 Ollama
 
@@ -74,6 +74,7 @@ podman run --rm -it --network schedule-hw4 -e OLLAMA_URL=http://schedule-ollama:
 | `OLLAMA_URL` | 模型伺服器根網址，示例檔為 `http://host.containers.internal:11434` |
 | `LLM_BACKEND` | 預設 `ollama`，直接使用 Ollama 原生對話端點。相容端點用 `openai` |
 | `LLM_MODEL` | 預設 `qwen2.5:1.5b`，應與已下載模型一致 |
+| `LLM_TIMEOUT_SECONDS` | 預設 90 秒，可設 1–300 秒 |
 | `LLM_BASE_URL` | OpenAI 相容模式的完整基底網址，例如 `http://127.0.0.1:11434/v1` |
 | `LLM_API_KEY` | 相容模式使用的金鑰。連接 Ollama 時可使用占位值 `ollama` |
 | `SERVER_USER_ID` | 部署者提供的資料身分，內建示範使用 `u_411385045` |

@@ -1,0 +1,8 @@
+{
+  "ollama_version": "0.5.13",
+  "model": "qwen2.5:1.5b",
+  "manifest_digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+  "quantization": "Q4_K_M",
+  "model_license": "Apache-2.0",
+  "live_timeout_setting_seconds": 180
+}

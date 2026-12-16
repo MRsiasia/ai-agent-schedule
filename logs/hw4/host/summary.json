@@ -3,7 +3,7 @@
   "repeats": 3,
   "pass_count": 60,
   "run_count": 60,
-  "recorded_utc": "2026-12-16T09:38:23+00:00",
+  "recorded_utc": "2026-12-16T09:50:51+00:00",
   "platform": {
     "os": "Linux",
     "architecture": "x86_64",
@@ -23,50 +23,50 @@
   "tool_calls": 87,
   "simulated_model_calls": 15,
   "latency": {
-    "median_ms": 32.0,
-    "p95_ms": 97.132,
-    "min_ms": 0.057,
-    "max_ms": 129.029
+    "median_ms": 50.836,
+    "p95_ms": 305.245,
+    "min_ms": 0.103,
+    "max_ms": 840.139
   },
   "groups": {
     "access": {
       "passed": 6,
       "runs": 6,
       "latency": {
-        "median_ms": 36.987,
-        "p95_ms": 85.416,
-        "min_ms": 12.908,
-        "max_ms": 85.416
+        "median_ms": 70.419,
+        "p95_ms": 198.72,
+        "min_ms": 10.626,
+        "max_ms": 198.72
       }
     },
     "commit": {
       "passed": 12,
       "runs": 12,
       "latency": {
-        "median_ms": 85.411,
-        "p95_ms": 129.029,
-        "min_ms": 17.319,
-        "max_ms": 129.029
+        "median_ms": 183.94,
+        "p95_ms": 840.139,
+        "min_ms": 33.915,
+        "max_ms": 840.139
       }
     },
     "dependency": {
       "passed": 18,
       "runs": 18,
       "latency": {
-        "median_ms": 61.514,
-        "p95_ms": 101.282,
-        "min_ms": 32.277,
-        "max_ms": 101.282
+        "median_ms": 147.744,
+        "p95_ms": 305.407,
+        "min_ms": 43.468,
+        "max_ms": 305.407
       }
     },
     "schedule": {
       "passed": 24,
       "runs": 24,
       "latency": {
-        "median_ms": 0.163,
-        "p95_ms": 0.773,
-        "min_ms": 0.057,
-        "max_ms": 1.998
+        "median_ms": 0.268,
+        "p95_ms": 2.383,
+        "min_ms": 0.103,
+        "max_ms": 7.044
       }
     }
   },

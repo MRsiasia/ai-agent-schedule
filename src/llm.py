@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import urllib.error
 import urllib.request
 import uuid
@@ -15,6 +16,36 @@ class LLMError(RuntimeError):
     """The configured model endpoint could not produce a valid chat response."""
 
 
+IMPACT_TOOL = "tool_trace_task_impact"
+IMPACT_FORMAT = {
+    "type": "object",
+    "properties": {
+        "task_id": {"type": ["string", "null"]},
+        "delay_minutes": {"type": ["integer", "null"]},
+        "dag_version": {"type": "string"},
+    },
+    "required": ["task_id", "delay_minutes", "dag_version"],
+    "additionalProperties": False,
+}
+
+
+def _forecast_format(prompt: str) -> tuple[dict, int]:
+    """Constrain model extraction to unambiguous values present in the request."""
+    task_ids = re.findall(r"(?<![A-Za-z0-9_-])[A-Z][A-Z0-9_-]{1,63}(?![A-Za-z0-9_-])", prompt)
+    delay = re.search(r"(?:延後|延遲|延誤|順延|delay(?:_minutes)?\s*[:=]?)\s*(\d{1,6})(?!\d)", prompt)
+    version = re.search(r"\bdag_[a-zA-Z0-9_]+\b", prompt, flags=re.ASCII)
+    if len(set(task_ids)) != 1 or delay is None:
+        return IMPACT_FORMAT, 90
+    args = {
+        "task_id": task_ids[0],
+        "delay_minutes": int(delay.group(1)),
+        "dag_version": version.group() if version else "dag_v1",
+    }
+    schema = dict(IMPACT_FORMAT)
+    schema["properties"] = {key: {"enum": [value]} for key, value in args.items()}
+    return schema, 75
+
+
 @dataclass(frozen=True)
 class OllamaChat:
     endpoint: str
@@ -26,6 +57,7 @@ class OllamaChat:
         return replace(self, tools=tuple(convert_to_openai_tool(item) for item in tools))
 
     def invoke(self, messages):
+        forecast = len(self.tools) == 1 and self.tools[0]["function"]["name"] == IMPACT_TOOL
         history = []
         tool_names = {}
         for message in messages:
@@ -51,10 +83,21 @@ class OllamaChat:
                 "temperature": 0,
                 "seed": 42,
                 "num_ctx": 4096,
-                "num_predict": 160 if len(self.tools) == 1 else 384,
+                "num_predict": 90 if forecast else 384,
                 "num_thread": 2,
             },
         }
+        if forecast:
+            prompt = next(item["content"] for item in reversed(history) if item["role"] == "user")
+            payload["messages"] = [
+                {"role": "system", "content": (
+                    "Extract task_id and delay_minutes from the user's text. Copy any DAG version, "
+                    "otherwise use dag_v1. Use null for missing ID or minutes. JSON only."
+                )},
+                {"role": "user", "content": prompt},
+            ]
+            del payload["tools"]
+            payload["format"], payload["options"]["num_predict"] = _forecast_format(prompt)
         request = urllib.request.Request(
             f"{self.endpoint}/api/chat",
             data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
@@ -63,6 +106,23 @@ class OllamaChat:
         try:
             with urllib.request.urlopen(request, timeout=self.timeout) as response:
                 result = json.load(response)["message"]
+            if forecast:
+                args = json.loads(result["content"])
+                task_id, delay, version = (args.get(key) for key in ("task_id", "delay_minutes", "dag_version"))
+                # A model must ground each critical field in the request before proposing the read-only tool.
+                if (
+                    not isinstance(task_id, str)
+                    or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", task_id)
+                    or not re.search(rf"(?<![\w-]){re.escape(task_id)}(?![\w-])", prompt, flags=re.ASCII)
+                    or type(delay) is not int
+                    or not re.search(rf"(?<![\d-]){delay}(?!\d)", prompt)
+                    or not isinstance(version, str)
+                    or (version != "dag_v1" and version not in prompt)
+                ):
+                    return AIMessage(content="")
+                return AIMessage(content="", tool_calls=[{
+                    "name": IMPACT_TOOL, "args": args, "id": str(uuid.uuid4()),
+                }])
             calls = [
                 {"name": call["function"]["name"], "args": call["function"]["arguments"],
                  "id": str(uuid.uuid4())}
